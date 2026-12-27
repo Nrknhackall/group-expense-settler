@@ -11,10 +11,13 @@ def cents(value, label):
     return int(scaled)
 
 def settle(participants: list[str], expenses: list[dict]) -> dict:
+    if not isinstance(participants,list): raise ValueError("participants must be a list")
     if not participants or any(not isinstance(p,str) or not p.strip() for p in participants): raise ValueError("participants must be non-empty names")
     if len({p.casefold() for p in participants})!=len(participants): raise ValueError("participant names must be unique")
+    if not isinstance(expenses,list): raise ValueError("expenses must be a list")
     paid={p:0 for p in participants}; total=0
-    for expense in expenses:
+    for index,expense in enumerate(expenses,start=1):
+        if not isinstance(expense,dict): raise ValueError(f"expense {index} must be an object")
         payer=expense.get("paid_by")
         if payer not in paid: raise ValueError(f"unknown payer: {payer}")
         amount=cents(expense.get("amount"),"expense amount")

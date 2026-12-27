@@ -13,4 +13,4 @@ py -3.12 .\group_expense_settler.py .\expenses.json
 py -3.12 -m unittest discover -s tests -v
 ```
 
-Participant names must be unique. Amounts must be non-negative with up to two decimal places. The result reports each assigned share, net balance, and suggested transfers.
+`participants` must be a list of names, and `expenses` a list of expense objects. Invalid collection shapes return a JSON error with exit code 2. Participant names must be unique. Amounts must be non-negative with up to two decimal places. The result reports each assigned share, net balance, and suggested transfers.

@@ -1,7 +1,36 @@
 import unittest
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
 from group_expense_settler import settle
 
 class SettlementTests(unittest.TestCase):
+    def test_collections_and_expense_entries_require_expected_shapes(self):
+        with self.assertRaisesRegex(ValueError,"participants must be a list"):
+            settle("AB",[])
+        with self.assertRaisesRegex(ValueError,"expenses must be a list"):
+            settle(["A"],"bad")
+        with self.assertRaisesRegex(ValueError,"expense 1 must be an object"):
+            settle(["A"],[None])
+
+    def test_cli_reports_invalid_collection_shapes_as_json(self):
+        script=Path(__file__).parents[1]/"group_expense_settler.py"
+        cases=(
+            ({"participants":"AB","expenses":[]},"participants must be a list"),
+            ({"participants":["A"],"expenses":"bad"},"expenses must be a list"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"input.json"
+            for payload,expected_error in cases:
+                with self.subTest(expected_error=expected_error):
+                    path.write_text(json.dumps(payload),encoding="utf-8")
+                    result=subprocess.run([sys.executable,str(script),str(path)],capture_output=True,text=True,check=False)
+                    self.assertEqual(result.returncode,2)
+                    self.assertEqual(result.stderr,"")
+                    self.assertEqual(json.loads(result.stdout),{"ok":False,"error":expected_error})
+
     def test_two_people_settle(self):
         r=settle(["A","B"],[{"paid_by":"A","amount":"20.00"}])
         self.assertEqual(r["transfers"],[{"from":"B","to":"A","amount":"10.00"}])
